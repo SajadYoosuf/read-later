@@ -6,6 +6,7 @@ import Dashboard from './Dashboard'
 
 type Mode = 'signin' | 'signup'
 type MessageKind = 'success' | 'error' | 'info'
+const productionAppUrl = 'https://readlater-dusky.vercel.app/'
 
 export default function App() {
   const client = supabase
@@ -45,7 +46,7 @@ export default function App() {
     setMessage('')
     try {
       const result = mode === 'signup'
-        ? await client.auth.signUp({ email, password })
+        ? await client.auth.signUp({ email, password, options: { emailRedirectTo: productionAppUrl } })
         : await client.auth.signInWithPassword({ email, password })
       if (result.error) {
         setMessage(getFriendlyAuthError(result.error.message, mode))

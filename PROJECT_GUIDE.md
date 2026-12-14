@@ -90,7 +90,7 @@ Migration 0003 adds `completed_at`, makes the topic/category optional, and adds 
 
 The second migration drops and recreates its settings policy so it can be rerun if that policy already exists. The first migration creates its saved-items policy without a preceding drop; if rerunning it reports that the policy already exists, keep the existing correct policy or make the migration idempotent before rerunning.
 
-Email sending is configured in Supabase Auth. The project owner reported that custom Gmail SMTP is configured; credentials are not recorded here. Google sign-in additionally needs Google OAuth credentials and matching Supabase redirect URLs.
+Email sending is configured in Supabase Auth. The project owner reported that custom Gmail SMTP is configured; credentials are not recorded here. Email sign-up now passes `https://readlater-dusky.vercel.app/` as its confirmation redirect. In Supabase Auth → URL Configuration, set the Site URL to this production URL and include it in the Redirect URLs allow list. The confirmation email template should use Supabase's `{{ .ConfirmationURL }}` variable so the configured redirect is honored. Google sign-in additionally needs Google OAuth credentials and matching Supabase redirect URLs.
 
 ## Run and build
 
