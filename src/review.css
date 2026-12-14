@@ -1,0 +1,17 @@
+.link-review{max-height:90vh;overflow-y:auto}
+.review-url{overflow-wrap:anywhere;color:#777c73;font-size:13px;line-height:1.5;margin:0 0 22px}
+.review-form{display:flex;flex-direction:column;gap:16px}
+.review-form label{display:flex;flex-direction:column;gap:7px;color:#41473f;font-size:13px;font-weight:600}
+.review-form input,.review-form select,.review-form textarea{width:100%;min-height:46px;border:1px solid #d9dbd5;border-radius:9px;background:#fff;padding:10px 12px;color:#252923;font:400 15px 'DM Sans',sans-serif}
+.review-form input:focus,.review-form select:focus,.review-form textarea:focus{outline:3px solid rgba(69,107,81,.18);border-color:#456b51}
+.review-form textarea{resize:vertical;min-height:76px}
+.review-form label span{font-weight:400;color:#858a82}
+.review-form label:has(input[type=number]){position:relative}
+.review-form label:has(input[type=number]) span{position:absolute;right:13px;bottom:14px}
+.review-form label:has(input[type=number]) input{padding-right:72px}
+.review-form .primary-button{margin-top:2px}
+.saved-link-preview{margin-top:18px;padding:16px;border:1px solid #e3e5dd;border-radius:12px;background:#fff}
+.saved-link-preview h2{font:600 17px Manrope,sans-serif;margin:0 0 8px}
+.saved-link-preview p{font-size:13px;color:#777c73}
+.saved-link-preview a{color:#365b42;font-weight:600;font-size:13px}
+@media(max-width:600px){.link-review{padding:26px 20px}.review-form{gap:13px}}
