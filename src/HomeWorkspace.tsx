@@ -52,7 +52,7 @@ export default function HomeWorkspace({ session, items, weeklyCount, onAdd, onDo
     : /iphone|ipad|ipod/i.test(navigator.userAgent)
       ? 'In Safari, tap Share, then Add to Home Screen. This keeps Read Later close for your daily reading breaks.'
       : /android/i.test(navigator.userAgent)
-        ? 'In Chrome, tap Install app or Add to Home screen for quick access and easier link saving.'
+        ? 'In Chrome, choose Install app. Add to Home screen can create a shortcut that may not appear in the share menu.'
         : 'Use your browser menu and choose Install app or Add to Home screen for quick access.'
 
   return <>
