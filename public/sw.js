@@ -1,8 +1,8 @@
 const CACHE_NAME = 'read-later-shell-v2'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
+const APP_SHELL = ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)))
+  event.waitUntil(cacheAppShell())
   self.skipWaiting()
 })
 
@@ -21,11 +21,18 @@ self.addEventListener('fetch', (event) => {
   }
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).then((response) => {
-      const copy = response.clone()
-      caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
+    const refresh = fetch(event.request).then(async (response) => {
+      if (!response.ok) return null
+      await caches.open(CACHE_NAME).then((cache) => cache.put('/', response.clone()))
       return response
-    }).catch(() => caches.match('/')))
+    }).catch(() => null)
+    event.waitUntil(refresh.then(() => undefined))
+    event.respondWith((async () => {
+      const cached = await caches.match('/')
+      if (!cached) return (await refresh) || Response.error()
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 1200))
+      return (await Promise.race([refresh, timeout])) || cached
+    })())
     return
   }
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
@@ -36,6 +43,21 @@ self.addEventListener('fetch', (event) => {
     return response
   })))
 })
+
+async function cacheAppShell() {
+  const cache = await caches.open(CACHE_NAME)
+  const response = await fetch('/')
+  if (!response.ok) throw new Error('Unable to fetch the app shell')
+  const html = await response.clone().text()
+  await Promise.all([
+    cache.put('/', response),
+    cache.addAll(APP_SHELL),
+  ])
+  const assets = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)]
+    .map((match) => new URL(match[1], self.location.origin))
+    .filter((url) => url.origin === self.location.origin && /\.(?:js|css)$/.test(url.pathname))
+  await Promise.all(assets.map((url) => cache.add(url.toString()).catch(() => undefined)))
+}
 
 async function receiveSharedLink(request) {
   try {
