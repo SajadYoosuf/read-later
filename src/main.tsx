@@ -1,23 +1,23 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App'
-import './styles.css'
-import './review.css'
-import './dashboard.css'
-import './dashboard-overrides.css'
-import './state.css'
+const shared = new URLSearchParams(window.location.search).has('shared')
+if (shared) {
+  const message = document.getElementById('launch-message')
+  if (message) message.textContent = 'Opening your saved link…'
+}
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault()
-  window.deferredInstallPrompt = event as DeferredInstallPromptEvent
-  window.dispatchEvent(new Event('readlaterinstallavailable'))
+requestAnimationFrame(() => {
+  window.setTimeout(() => {
+    void import('./app-entry').then(({ mountApp }) => mountApp()).catch(() => {
+      const message = document.getElementById('launch-message')
+      if (message) message.textContent = 'Couldn’t open Read Later. Check your connection and reload.'
+      document.querySelector('.launch-progress')?.remove()
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = 'Reload'
+      button.addEventListener('click', () => window.location.reload())
+      document.querySelector('.launch-screen')?.append(button)
+    })
+  }, 0)
 })
-
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
