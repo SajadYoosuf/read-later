@@ -158,6 +158,7 @@ function getFriendlyAuthError(message: string, mode: Mode) {
   if (normalized.includes('invalid login credentials')) {
     return 'Email or password is incorrect. Check both and try again, or reset your password.'
   }
+  
   if (normalized.includes('email not confirmed')) {
     return 'Please confirm your email using the link we sent you, then sign in.'
   }
