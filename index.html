@@ -28,7 +28,8 @@
       </main>
     </div>
     <script>
-      if (new URLSearchParams(location.search).has('shared')) {
+      const shareParams = new URLSearchParams(location.search)
+      if (['title', 'text', 'url', 'shared'].some(key => shareParams.has(key))) {
         document.getElementById('launch-message').textContent = 'Opening your saved link…'
       }
     </script>

@@ -1,4 +1,5 @@
-const shared = new URLSearchParams(window.location.search).has('shared')
+const shareParams = new URLSearchParams(window.location.search)
+const shared = ['title', 'text', 'url', 'shared'].some(key => shareParams.has(key))
 if (shared) {
   const message = document.getElementById('launch-message')
   if (message) message.textContent = 'Opening your saved link…'

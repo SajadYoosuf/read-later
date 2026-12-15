@@ -74,6 +74,17 @@ export default function Dashboard({ session, onSignOut }: Props) {
   useEffect(() => {
     let active = true
     const params = new URLSearchParams(window.location.search)
+    const hasIncomingShare = ['title', 'text', 'url'].some(key => params.has(key))
+    if (hasIncomingShare) {
+      const sharedTitle = params.get('title')?.trim() || ''
+      const sharedText = params.get('text')?.trim() || ''
+      const sharedUrl = firstSharedUrl(params.get('url') || '') || firstSharedUrl(sharedText) || firstSharedUrl(sharedTitle)
+      openNew(sharedUrl, sharedTitle === sharedUrl ? '' : sharedTitle)
+      if (!sharedUrl) setError('We couldn’t find a link in the shared content. Paste the link here.')
+      window.history.replaceState({}, '', window.location.pathname)
+      void clearPendingShare()
+      return () => { active = false }
+    }
     if (params.has('shared-error')) setMessage('We couldn’t receive that shared link. Paste it into Add a link instead.')
     void readPendingShare().then(draft => {
       if (!active || !draft) return
@@ -195,6 +206,17 @@ export default function Dashboard({ session, onSignOut }: Props) {
 
 function titleFromUrl(value: string) {
   try { const url = new URL(value); const slug = url.pathname.split('/').filter(Boolean).pop()?.replace(/[-_]/g, ' '); return slug ? decodeURIComponent(slug).replace(/\b\w/g, letter => letter.toUpperCase()) : url.hostname.replace(/^www\./, '') } catch { return '' }
+}
+
+function firstSharedUrl(value: string) {
+  const candidate = value.match(/https?:\/\/[^\s<>"']+/i)?.[0]?.replace(/[),.;!?]+$/, '')
+  if (!candidate) return ''
+  try {
+    const url = new URL(candidate)
+    return ['http:', 'https:'].includes(url.protocol) ? url.toString() : ''
+  } catch {
+    return ''
+  }
 }
 function sourceDomain(value: string) { try { return new URL(value).hostname.replace(/^www\./, '') } catch { return value } }
 function capitalize(value: string) { return value.charAt(0).toUpperCase() + value.slice(1) }

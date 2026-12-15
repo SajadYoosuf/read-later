@@ -9,9 +9,8 @@
   "background_color": "#f7f6f2",
   "theme_color": "#f7f6f2",
   "share_target": {
-    "action": "/share-target",
-    "method": "POST",
-    "enctype": "multipart/form-data",
+    "action": "/",
+    "method": "GET",
     "params": {
       "title": "title",
       "text": "text",
