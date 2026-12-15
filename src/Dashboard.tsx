@@ -178,7 +178,7 @@ export default function Dashboard({ session, onSignOut }: Props) {
     {message && <div className="dash-toast" role="status">✓ {message}</div>}
   </main>
   <nav className="mobile-nav" aria-label="Main navigation"><button className={page === 'Home' ? 'active' : ''} onClick={() => setPage('Home')}>⌂<span>Home</span></button><button className="mobile-add" onClick={() => openNew()} aria-label="Add a link">＋</button><button className={page === 'Queue' ? 'active' : ''} onClick={() => setPage('Queue')}>▤<span>Queue</span></button></nav>
-  {dialog && <div className="time-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) closeDialog() }}><section className="time-modal link-review save-link-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+  {dialog && <div className="time-modal-backdrop save-link-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !busy) closeDialog() }}><section className="time-modal link-review save-link-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
     {!savedItem && <><button className="time-modal-close" onClick={closeDialog} aria-label="Close">×</button><p className="eyebrow">SAVE FOR LATER</p><h2 id="add-title">Add something to your queue</h2><form className="review-form" onSubmit={submit}>
       <label>Link<input type="url" required placeholder="Paste a link" value={url} onChange={event => { const value = event.target.value; setUrl(value); setTitle(titleFromUrl(value)) }} /></label>
       <label>Title<input required value={title} onChange={event => setTitle(event.target.value)} placeholder="Give it a name" /></label>
