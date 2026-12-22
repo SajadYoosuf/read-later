@@ -6,6 +6,7 @@ import './review.css'
 import './dashboard.css'
 import './dashboard-overrides.css'
 import './state.css'
+import './mobile-cards.css'
 
 export function mountApp() {
   ReactDOM.createRoot(document.getElementById('root')!).render(

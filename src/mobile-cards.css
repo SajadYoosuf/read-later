@@ -1,0 +1,83 @@
+/* Shared cards use the source's color at a quiet tint. */
+.saved-link-card {
+  --platform-ink: #456b51;
+  --platform-tint: #f2f6f0;
+  --platform-border: #dce7d9;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--platform-border);
+  border-radius: 14px;
+  background: var(--platform-tint);
+}
+.platform-linkedin { --platform-ink: #0a66c2; --platform-tint: #eff6fd; --platform-border: #d3e4f5; }
+.platform-youtube { --platform-ink: #c52626; --platform-tint: #fff3f1; --platform-border: #f3d8d3; }
+.platform-medium { --platform-ink: #263c32; --platform-tint: #eef4ef; --platform-border: #d6e3d8; }
+.platform-spotify { --platform-ink: #168046; --platform-tint: #edf9f0; --platform-border: #d1ead7; }
+.platform-github { --platform-ink: #45435e; --platform-tint: #f3f1fa; --platform-border: #e0dcef; }
+.platform-reddit { --platform-ink: #bc480d; --platform-tint: #fff5eb; --platform-border: #f3dfc8; }
+.platform-x { --platform-ink: #343a40; --platform-tint: #f1f3f5; --platform-border: #dce0e4; }
+.platform-substack { --platform-ink: #bb4c13; --platform-tint: #fff5eb; --platform-border: #f1ddcb; }
+.platform-vimeo { --platform-ink: #087ca7; --platform-tint: #edf8fc; --platform-border: #d3e9f2; }
+.platform-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--platform-border);
+  border-radius: 12px;
+  background: #ffffffc9;
+  color: var(--platform-ink);
+}
+.platform-icon svg { width: 25px; height: 25px; }
+.saved-link-copy { min-width: 0; }
+.saved-link-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; color: #555e57; font-size: 12px; line-height: 1.5; }
+.saved-link-source strong { color: var(--platform-ink); font-weight: 700; overflow-wrap: anywhere; }
+.content-type { text-transform: capitalize; }
+.saved-link-copy h3 { margin: 3px 0 0; color: #252923; font: 600 16px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; }
+.saved-link-actions { display: flex; align-items: center; gap: 10px; }
+.saved-link-actions .open-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 5px; color: #31543b; }
+.saved-link-actions .row-action { min-height: 40px; background: #fff; }
+.app-main, .queue-workspace, .home-planner, .item-list, .recommendation-list { min-width: 0; }
+.user-chip { border: 0; padding: 0; background: transparent; color: inherit; }
+
+@media (max-width: 760px) {
+  .app-topbar { gap: 12px; align-items: center; }
+  .app-topbar > div:first-child { min-width: 0; }
+  .app-topbar h1 { max-width: none; font-size: clamp(20px, 5.5vw, 25px); line-height: 1.2; overflow-wrap: anywhere; }
+  .header-actions { flex: none; }
+  .user-chip { border-radius: 50%; }
+  .home-planner { padding: 16px; }
+  .planner-heading { gap: 12px; }
+  .planner-heading h2 { font-size: 19px; }
+  .planner-heading p { line-height: 1.45; }
+  .available-time { justify-content: flex-start; gap: 9px; }
+  .available-time input { width: 66px; height: 38px; }
+  .quick-times { margin-top: 12px; }
+  .quick-times button, .mode-picker button { min-height: 44px; }
+  .mode-picker { margin: 12px 0; }
+  .saved-link-card { grid-template-columns: 38px minmax(0, 1fr); gap: 8px 10px; padding: 12px; align-items: start; }
+  .platform-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .platform-icon svg { width: 22px; height: 22px; }
+  .saved-link-copy h3 { font-size: 15px; }
+  .saved-link-actions { grid-column: 2 / -1; gap: 10px; flex-wrap: wrap; }
+  .saved-link-actions .open-link, .saved-link-actions .row-action { min-height: 42px; }
+  .saved-link-actions .open-link { padding: 0 4px 0 0; }
+  .queue-workspace .desktop-add { display: none; }
+  .queue-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .queue-controls > input, .queue-controls select { width: 100%; min-width: 0; }
+  .queue-tabs { width: 100%; }
+  .queue-tabs button { flex: 1; min-height: 40px; }
+  .weekly-progress { flex-wrap: wrap; }
+  .weekly-progress div { min-width: 130px; }
+  .dash-toast { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; max-width: calc(100% - 24px); }
+}
+@media (max-width: 380px) {
+  .app-main { padding-left: 12px; padding-right: 12px; }
+  .home-planner { padding: 12px; }
+  .saved-link-card { padding: 10px; gap: 6px 8px; }
+}

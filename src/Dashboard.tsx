@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './utils/supabase'
 import HomeWorkspace from './HomeWorkspace'
 import ProfileWorkspace from './ProfileWorkspace'
+import SavedLinkCard from './SavedLinkCard'
 import { countCompletedThisWeek } from './utils/picker.js'
 import { clearPendingShare, readPendingShare } from './utils/shareInbox'
 
@@ -185,7 +186,7 @@ export default function Dashboard({ session, onSignOut }: Props) {
       <div className="dash-actions"><div><h2>{showCompleted ? 'Completed items' : 'Saved items'}</h2><p>Everything you saved, in one place.</p></div><button className="primary-button desktop-add" onClick={() => openNew()}>＋ Add a link</button></div>
       {!items.length && <div className="queue-empty dash-empty"><div className="empty-art">↗</div><h2>Your queue is ready</h2><p>Paste a link to save it for a time that works.</p><form className="queue-paste" onSubmit={event => { event.preventDefault(); const form = event.currentTarget; const input = new FormData(form).get('url')?.toString().trim() || ''; if (input) openNew(input) }}><input name="url" type="url" placeholder="Paste a link here" aria-label="Paste a link to save" required/><button className="primary-button">Save link</button></form></div>}
       {items.length > 0 && <><div className="queue-controls"><div className="queue-tabs"><button className={!showCompleted ? 'selected' : ''} onClick={() => setShowCompleted(false)}>Active</button><button className={showCompleted ? 'selected' : ''} onClick={() => setShowCompleted(true)}>Completed</button></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search saved items" aria-label="Search saved items"/><select aria-label="Filter by content type" value={typeFilter} onChange={event => setTypeFilter(event.target.value as typeof typeFilter)}><option value="all">All types</option><option value="read">Read</option><option value="watch">Watch</option><option value="listen">Listen</option></select></div>
-      {filteredItems.length ? <div className="item-list">{filteredItems.map(item => <article className="queue-item" key={item.id}><div className="item-kind">{item.content_type === 'watch' ? '▶' : item.content_type === 'listen' ? '♫' : 'A'}</div><div className="item-copy"><h3>{item.title}</h3><p>{sourceDomain(item.url)} · {item.estimated_minutes} min · {item.content_type}</p></div><a className="open-link" href={item.url} target="_blank" rel="noreferrer">Open ↗</a>{item.completed_at ? <button className="row-action" onClick={() => void reopen(item)}>Reopen</button> : <button className="row-action" onClick={() => void markDone(item)}>Done</button>}</article>)}</div> : <p className="queue-no-results">No items match. Try another search or filter.</p>}</>}
+      {filteredItems.length ? <div className="item-list">{filteredItems.map(item => <SavedLinkCard key={item.id} item={item} onDone={markDone} onReopen={reopen}/>)}</div> : <p className="queue-no-results">No items match. Try another search or filter.</p>}</>}
     </section>}
     {page === 'Profile' && <ProfileWorkspace session={session} displayName={displayName} initial={initial} onSignOut={onSignOut} />}
     {message && <div className="dash-toast" role="status">✓ {message}</div>}
