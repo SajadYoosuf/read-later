@@ -9,6 +9,7 @@ type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoic
 
 export default function HomeWorkspace({ session, items, weeklyCount, onAdd, onDone, onNavigate }: Props) {
   const [available, setAvailable] = useState('15')
+  const [customTime, setCustomTime] = useState(false)
   const [mode, setMode] = useState<'all' | Item['content_type']>('all')
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
   const [showInstall, setShowInstall] = useState(false)
@@ -36,7 +37,8 @@ export default function HomeWorkspace({ session, items, weeklyCount, onAdd, onDo
     return () => { window.removeEventListener('readlaterinstallavailable', onAvailable); window.removeEventListener('appinstalled', onInstalled) }
   }, [session.user.id])
 
-  const suggestions = useMemo(() => selectFittingItems(items, available, mode), [items, available, mode])
+  const validTime = Number.isInteger(Number(available)) && Number(available) >= 1 && Number(available) <= 600
+  const suggestions = useMemo(() => validTime ? selectFittingItems(items, available, mode) : [], [items, available, mode, validTime])
 
   const dismiss = () => { setShowInstall(false); localStorage.setItem(`pwa-install-dismissed-${session.user.id}`, 'yes') }
   const install = async () => {
@@ -58,10 +60,14 @@ export default function HomeWorkspace({ session, items, weeklyCount, onAdd, onDo
 
   return <>
     <section className="home-planner">
-      <div className="planner-heading"><div><h2>What fits your time?</h2><p>Pick the time you have and how you want to spend it.</p></div><label className="available-time">I have <input type="number" min="1" inputMode="numeric" value={available} onChange={event => setAvailable(event.target.value)} aria-label="Available time in minutes"/> min</label></div>
-      <div className="quick-times" role="group" aria-label="Quick time options">{[5, 10, 15, 20, 30, 60].map(value => <button key={value} type="button" aria-pressed={Number(available) === value} className={Number(available) === value ? 'selected' : ''} onClick={() => setAvailable(String(value))}>{value} min</button>)}</div>
-      <div className="mode-picker" role="group" aria-label="Content type">{([['all', 'Anything'], ['read', 'Read'], ['watch', 'Watch'], ['listen', 'Listen']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={mode === key} className={mode === key ? 'selected' : ''} onClick={() => setMode(key)}>{label}</button>)}</div>
-      {suggestions.length ? <div className="recommendation-list">{suggestions.map(item => <SavedLinkCard key={item.id} item={item} onDone={onDone}/>)}</div> : <div className="home-empty-cta"><strong>{activeItems.length ? 'Nothing fits that time yet' : 'Your queue is ready'}</strong><span>{activeItems.length ? 'Try a little more time or save a shorter item.' : 'Save something to read, watch or listen to when you have time.'}</span><button className="primary-button" onClick={onAdd}>{activeItems.length ? 'Save a link' : 'Add your first link'}</button></div>}
+      <div className="planner-heading"><div><h2>What fits your time?</h2><p>Choose a time window to find something from your queue.</p></div></div>
+      <fieldset className="planner-control"><legend>Time available</legend>
+        <div className="time-options">{[5, 15, 30].map(value => <button key={value} type="button" aria-pressed={!customTime && Number(available) === value} className={!customTime && Number(available) === value ? 'selected' : ''} onClick={() => { setCustomTime(false); setAvailable(String(value)) }}>{value} min</button>)}<button type="button" aria-pressed={customTime} className={customTime ? 'selected' : ''} onClick={() => setCustomTime(true)}>Custom</button></div>
+        {customTime && <label className="custom-time-input">Minutes <input type="number" min="1" max="600" step="1" inputMode="numeric" value={available} onChange={event => setAvailable(event.target.value)}/></label>}
+      </fieldset>
+      <fieldset className="planner-control"><legend>Content type</legend><div className="mode-picker" role="group" aria-label="Content type">{([['all', 'Anything'], ['read', 'Read'], ['watch', 'Watch'], ['listen', 'Listen']] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={mode === key} className={mode === key ? 'selected' : ''} onClick={() => setMode(key)}>{label}</button>)}</div></fieldset>
+      {suggestions.length > 0 && <div className="suggestion-heading"><h3>Good matches</h3><span>{suggestions.length} {suggestions.length === 1 ? 'item' : 'items'}</span></div>}
+      {!validTime ? <p className="time-validation" role="status">Enter a whole number from 1 to 600 minutes.</p> : suggestions.length ? <div className="recommendation-list">{suggestions.map(item => <SavedLinkCard key={item.id} item={item} onDone={onDone}/>)}</div> : <div className="home-empty-cta"><strong>{activeItems.length ? 'Nothing fits that time yet' : 'Your queue is ready'}</strong><span>{activeItems.length ? 'Try a little more time or save a shorter item.' : 'Save something to read, watch or listen to when you have time.'}</span><button className="primary-button" onClick={onAdd}>{activeItems.length ? 'Save a link' : 'Add your first link'}</button></div>}
       <button className="see-queue" onClick={() => onNavigate('Queue')}>See all saved items →</button>
     </section>
     <section className="weekly-progress"><span className="progress-icon">✓</span><div><strong>{weeklyCount} completed this week</strong><p>Small steps add up.</p></div><button onClick={() => onNavigate('Queue')}>View queue</button></section>

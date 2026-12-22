@@ -81,3 +81,24 @@
   .home-planner { padding: 12px; }
   .saved-link-card { padding: 10px; gap: 6px 8px; }
 }
+
+.planner-control { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.planner-control legend { padding: 0; margin-bottom: 8px; color: #49544b; font-size: 13px; font-weight: 650; }
+.time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 440px; }
+.time-options button { min-height: 44px; padding: 8px 4px; border: 1px solid #dce2d9; border-radius: 10px; background: #f9faf7; color: #48534a; font-size: 14px; font-weight: 550; }
+.time-options button.selected { border-color: #456b51; background: #e7f0e6; color: #315b3c; font-weight: 700; }
+.custom-time-input { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #49544b; font-size: 14px; }
+.custom-time-input input { width: 92px; min-height: 44px; border: 1px solid #cfd9ce; border-radius: 9px; padding: 8px; background: white; color: #263b2c; }
+.planner-control .mode-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.planner-control .mode-picker button { width: auto; min-height: 42px; padding: 8px 14px; border-radius: 999px; font-size: 14px; }
+.suggestion-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 24px 0 10px; }
+.suggestion-heading h3 { margin: 0; font-size: 16px; }
+.suggestion-heading span, .time-validation { color: #667166; font-size: 13px; }
+.saved-link-actions .open-link { justify-content: center; gap: 6px; min-height: 42px; padding: 0 15px; border: 1px solid #365b42; border-radius: 9px; background: #365b42; color: #fff; font-size: 14px; }
+.saved-link-actions .open-link:hover { background: #294a34; }
+.saved-link-actions .row-action { min-height: 42px; }
+@media (max-width: 760px) {
+  .planner-control { margin-top: 16px; }
+  .planner-control .mode-picker button { padding: 8px 12px; }
+  .saved-link-actions .open-link { padding: 0 15px; }
+}
