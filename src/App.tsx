@@ -21,22 +21,36 @@ export default function App() {
 
   useEffect(() => {
     if (!client) return
+    let active = true
     let receivedAuthEvent = false
+    const loadingTimeout = window.setTimeout(() => {
+      if (active) setAuthLoading(false)
+    }, 8000)
     const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return
       receivedAuthEvent = true
+      window.clearTimeout(loadingTimeout)
       setSession(nextSession)
       setAuthLoading(false)
     })
     client.auth.getSession().then(({ data }) => {
+      if (!active) return
+      window.clearTimeout(loadingTimeout)
       if (!receivedAuthEvent) {
         setSession(data.session)
       }
       setAuthLoading(false)
     }).catch(() => {
+      if (!active) return
+      window.clearTimeout(loadingTimeout)
       if (!receivedAuthEvent) setSession(null)
       setAuthLoading(false)
     })
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      active = false
+      window.clearTimeout(loadingTimeout)
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
   async function handleEmailAuth(event: FormEvent<HTMLFormElement>) {
@@ -107,7 +121,7 @@ export default function App() {
     return <main className="setup-notice"><span className="brand-mark">r</span><h1>One quick setup step</h1><p>Add your Supabase URL and publishable key to the local <code>.env</code> file, then restart the app.</p></main>
   }
 
-  if (authLoading) return <main className="setup-notice setup-loading"><span className="brand-mark">r</span><span className="loading-indicator" aria-hidden="true"/><h1>Checking your sign in</h1><p>Restoring your account session.</p><div className="loading-lines" aria-hidden="true"><i/><i/><i/></div></main>
+  if (authLoading) return <main className="launch-screen" role="status" aria-live="polite"><span className="launch-mark" aria-hidden="true">r</span><span>Restoring your session…</span><span className="launch-progress" aria-hidden="true" /></main>
   if (session) return <Dashboard session={session} onSignOut={() => client.auth.signOut()} />
 
   return (

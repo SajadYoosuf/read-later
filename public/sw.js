@@ -1,4 +1,4 @@
-const CACHE_NAME = 'read-later-shell-v2'
+const CACHE_NAME = 'read-later-shell-v3'
 const APP_SHELL = ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -8,7 +8,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('read-later-shell-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
   )
   self.clients.claim()
 })
@@ -57,6 +57,13 @@ async function cacheAppShell() {
     .map((match) => new URL(match[1], self.location.origin))
     .filter((url) => url.origin === self.location.origin && /\.(?:js|css)$/.test(url.pathname))
   await Promise.all(assets.map((url) => cache.add(url.toString()).catch(() => undefined)))
+  // Include dynamically imported application code and its styles for offline launches.
+  try {
+    const assetList = await fetch('/app-shell-assets.json')
+    if (assetList.ok && assetList.headers.get('content-type')?.includes('application/json')) {
+      await cache.addAll(await assetList.json())
+    }
+  } catch { /* Development servers may not provide a build asset list. */ }
 }
 
 async function receiveSharedLink(request) {
@@ -90,8 +97,10 @@ function firstHttpUrl(value) {
 
 function writePendingShare(payload) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('read-later-share-inbox', 1)
-    open.onupgradeneeded = () => open.result.createObjectStore('shares')
+    const open = indexedDB.open('read-later-share-inbox', 2)
+    open.onupgradeneeded = () => {
+      if (!open.result.objectStoreNames.contains('shares')) open.result.createObjectStore('shares')
+    }
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
       const transaction = open.result.transaction('shares', 'readwrite')

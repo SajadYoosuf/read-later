@@ -32,6 +32,21 @@
       if (['title', 'text', 'url', 'shared'].some(key => shareParams.has(key))) {
         document.getElementById('launch-message').textContent = 'Opening your saved link…'
       }
+      function showLaunchFailure() {
+        const screen = document.querySelector('.launch-screen')
+        if (!screen || screen.querySelector('button')) return
+        document.getElementById('launch-message').textContent = 'Read Later is taking longer than expected.'
+        screen.querySelector('.launch-progress')?.remove()
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = 'Reload'
+        button.addEventListener('click', () => location.reload())
+        screen.append(button)
+      }
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showLaunchFailure()
+      }, true)
+      window.setTimeout(showLaunchFailure, 20000)
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -82,10 +82,12 @@ export default function Dashboard({ session, onSignOut }: Props) {
       openNew(sharedUrl, sharedTitle === sharedUrl ? '' : sharedTitle)
       if (!sharedUrl) setError('We couldn’t find a link in the shared content. Paste the link here.')
       window.history.replaceState({}, '', window.location.pathname)
-      void clearPendingShare()
       return () => { active = false }
     }
     if (params.has('shared-error')) setMessage('We couldn’t receive that shared link. Paste it into Add a link instead.')
+    let pendingShare = params.has('shared')
+    try { pendingShare ||= sessionStorage.getItem('read-later-pending-share') === '1' } catch { /* Storage may be unavailable. */ }
+    if (!pendingShare) return () => { active = false }
     void readPendingShare().then(draft => {
       if (!active || !draft) return
       openNew(draft.url, draft.title)
